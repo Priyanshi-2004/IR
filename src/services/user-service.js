@@ -70,6 +70,14 @@ class UserService {
             throw error;
         }
     }
+
+    async deleteById(id) {
+        try {
+            await User.findByIdAndDelete(id);
+        } catch (error) {
+            console.log("unable to delete user by ID during rollback:", error);
+        }
+    }
     async signIn(data) {
         try {
             const user = await this.findByEmail(data.email);

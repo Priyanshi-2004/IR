@@ -3,16 +3,20 @@ const { verifyHashedOTP } = require('../helpers/otp-helper');
 const userService = new UserService();
 
 const signUp = async (req, res) => {
+    let createdUser = null;
     try {
-        const user = await userService.create(req.body);
+        createdUser = await userService.create(req.body);
         await userService.sendOTP(req.body);
         return res.status(201).json({
-            data: user,
+            data: createdUser,
             message: "created a new user and sent otp successfully",
             error: {},
             success: true
         });
     } catch (error) {
+        if (createdUser?._id) {
+            await userService.deleteById(createdUser._id);
+        }
         console.log("unable to create a new user, error from user-controller: ", error);
         if (error.message === "user already exists") {
             return res.status(409).json({
