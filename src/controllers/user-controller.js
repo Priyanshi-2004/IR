@@ -129,9 +129,9 @@ const signIn = async (req, res) => {
 
 const forgotPassword = async (req, res) => {
     try {
-        await userService.sendForgotPasswordOTP(req.body.email);
+        await userService.findByEmail(req.body.email);
         return res.status(200).json({
-            message: "OTP sent to your email for password reset",
+            message: "Email verified. You can now reset your password.",
             success: true,
             data: {}
         });
@@ -153,8 +153,15 @@ const forgotPassword = async (req, res) => {
 
 const resetPassword = async (req, res) => {
     try {
-        const { email, otp, newPassword } = req.body;
-        await userService.resetPassword(email, otp, newPassword);
+        const { email, newPassword } = req.body;
+        if (!email || !newPassword) {
+            return res.status(400).json({
+                message: "Email and new password are required",
+                success: false,
+                data: {}
+            });
+        }
+        await userService.resetPassword(email, newPassword);
         return res.status(200).json({
             message: "Password reset successful",
             success: true,
@@ -164,20 +171,6 @@ const resetPassword = async (req, res) => {
         if (error.message === "user not found") {
             return res.status(404).json({
                 message: "User with the given email does not exist",
-                success: false,
-                data: {}
-            });
-        }
-        if (error.message === "Invalid OTP") {
-            return res.status(401).json({
-                message: "Invalid OTP",
-                success: false,
-                data: {}
-            });
-        }
-        if (error.message === "OTP expired") {
-            return res.status(401).json({
-                message: "OTP expired",
                 success: false,
                 data: {}
             });

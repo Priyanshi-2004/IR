@@ -142,22 +142,15 @@ class UserService {
         }
     }
 
-    async resetPassword(email, otp, newPassword) {
+    async resetPassword(email, newPassword) {
         try {
             const user = await this.findByEmail(email);
 
-            if (!user.otp || !user.otpExpiry || user.otpExpiry < Date.now()) {
-                throw new Error("OTP expired");
-            }
-
-            if (!verifyHashedOTP(otp, user.otp)) {
-                throw new Error("Invalid OTP");
-            }
             const isPasswordMatch = await user.comparePassword(newPassword);
             if (isPasswordMatch) {
                 throw new Error('PasswordMatchError');
             }
-           
+
             user.password = newPassword;
             user.otp = null;
             user.otpExpiry = null;
