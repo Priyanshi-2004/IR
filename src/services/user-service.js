@@ -85,9 +85,6 @@ class UserService {
             if (!isPasswordMatch) {
                 throw new Error('Incorrect Password');
             }
-            if (!user.isVerified) {
-                throw new Error('Email not verified');
-            }
             const token = user.genJWT();
             return token;
         }
