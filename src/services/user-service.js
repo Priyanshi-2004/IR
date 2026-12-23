@@ -23,7 +23,7 @@ class UserService {
                 throw new Error('user not found');
             }
             const OTP = generateOTP();
-            sendOTPByEmail(email, OTP);
+            await sendOTPByEmail(email, OTP);
             await User.updateOne(
                 { email },
                 {
@@ -120,7 +120,7 @@ class UserService {
                 throw new Error('user not found');
             }
             const OTP = generateOTP();
-            sendOTPByEmail(email, OTP);
+            await sendOTPByEmail(email, OTP);
             await User.updateOne(
                 { email },
                 {

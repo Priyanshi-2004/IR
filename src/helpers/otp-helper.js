@@ -1,7 +1,9 @@
 const crypto = require('crypto');
 const sgMail = require('@sendgrid/mail');
 const { EMAIL_ID, RESEND_API_KEY } = require('../config/server-config.js');
-sgMail.setApiKey(RESEND_API_KEY);
+if (RESEND_API_KEY) {
+    sgMail.setApiKey(RESEND_API_KEY);
+}
 
 const generateOTP = () => {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
@@ -38,6 +40,13 @@ const verifyHashedPassword = (password, hashedPassword) => {
 };
 
 const sendOTPByEmail = async (email, otp) => {
+    if (!RESEND_API_KEY) {
+        throw new Error('Email API key (RESEND_API_KEY) is not configured');
+    }
+    if (!EMAIL_ID) {
+        throw new Error('Sender email (EMAIL_ID) is not configured');
+    }
+
     try {
       const msg = {
             to: email,
@@ -58,7 +67,12 @@ const sendOTPByEmail = async (email, otp) => {
         await sgMail.send(msg);
         // console.log(`OTP sent successfully to ${email}`);
     } catch (error) {
-        console.error('Failed to send OTP email:', error);
+        const sendgridErrors = error.response?.body?.errors;
+        if (sendgridErrors) {
+            console.error('Failed to send OTP email (SendGrid):', JSON.stringify(sendgridErrors));
+        } else {
+            console.error('Failed to send OTP email:', error.message || error);
+        }
         throw new Error('Failed to send OTP email');
     }
 };
