@@ -1,7 +1,7 @@
 const dotenv = require('dotenv').config();
 
 module.exports = {
-    PORT: process.env.PORT,
+    PORT: process.env.PORT || 3000,
     MONGO_URI: process.env.MONGO_URI,
     SECRET_KEY: process.env.SECRET_KEY,
     EMAIL_ID: process.env.EMAIL_ID,

@@ -12,6 +12,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.get('/', (req, res) => {
+  res.status(200).json({ status: 'ok', message: 'IRVision backend is running' });
+});
+
 app.use('/api/user/auth', userRoutes);
 app.use("/api/file", fileRoutes);
 
